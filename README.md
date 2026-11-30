@@ -110,6 +110,7 @@ effort, if known).
 | Rigsmith — SVG Character Factory | HTML/CSS/JS (single file, SVG) | 🔴 Extreme | [prompt](oneshots/rigsmith-svg-character-factory.md) | DeepSeek V4.1 Flash 1017 |
 | Capture the Domain — Safari Read-Later Capture Client | Swift + Safari Web Extension (JS) | 🟠 Hard | [prompt](oneshots/safari-capture-client.md) | DeepSeek V4.1 Flash · thinking: off |
 | Balamba — tmux Agent Workspace | Bash + tmux + Python (stdlib) | 🔴 Extreme | [prompt](oneshots/balamba-tmux-agent-workspace.md) | Kimi K3 |
+| BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | HTML/CSS/JS (single file, sql.js) | 🔴 Extreme | [prompt](oneshots/brokerlens-sqlite-jobs-topology-explorer.md) | DeepSeek V4.1 Flash 1017 · from issue #3 |
 
 <!-- Row template:
 | <Title> | <e.g. Python, SQLite> | <🟢/🟡/🟠/🔴> <Easy/Medium/Hard/Extreme> | [prompt](oneshots/<file>.md) | <model name> · thinking: <effort, if known> |
