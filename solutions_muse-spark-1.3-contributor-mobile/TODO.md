@@ -21,3 +21,4 @@
 | Sector-7 — From-Scratch Raycaster FPS | Extreme | done |
 | Conveyor Lab — Factory Automation Sim | Extreme | done |
 | Trophy Tide — Knights Tower Defense & Whale Boss | Extreme | done |
+| BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | Extreme | done |

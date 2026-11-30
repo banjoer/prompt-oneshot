@@ -65,3 +65,4 @@ Status legend: ⏳ Pending · 🚧 In progress · ✅ Done · ❌ Failed
 | Human-in-the-Loop Outbox Service | 🔴 Extreme | ✅ Done |
 | Rigsmith — SVG Character Factory | 🔴 Extreme | ✅ Done |
 | Balamba — tmux Agent Workspace | 🔴 Extreme | ✅ Done |
+| BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | 🔴 Extreme | ✅ Done |

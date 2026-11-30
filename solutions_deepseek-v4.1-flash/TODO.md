@@ -55,3 +55,4 @@ Status legend: ⏳ Pending · 🚧 In progress · ✅ Done · ❌ Failed
 | Rigsmith — SVG Character Factory | 🔴 Extreme | ✅ Done |
 | Capture the Domain — Safari Read-Later Capture Client | 🟠 Hard | ✅ Done |
 | Balamba — tmux Agent Workspace | 🔴 Extreme | ✅ Done |
+| BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | 🔴 Extreme | ✅ Done |
