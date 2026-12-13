@@ -1,0 +1,23 @@
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.copy:hover {
+  border-color: #cdd5df;
+  background: #fbfcfe;
+}
+
+.small {
+  padding: 3px 7px;
+  font-size: 11.5px;
+}

@@ -1,0 +1,36 @@
+services:
+  atlas:
+    build: .
+    image: homelab-atlas:local
+    container_name: homelab-atlas
+    environment:
+      HUB_ADMIN_PASSWORD: ${HUB_ADMIN_PASSWORD:-atlas-demo}
+      HUB_SESSION_SECRET: ${HUB_SESSION_SECRET:-atlas-demo-session-secret-please-change}
+      HUB_VPS_HOST: ${HUB_VPS_HOST:-vps.local}
+      HUB_SSH_USER: ${HUB_SSH_USER:-pedro}
+      HUB_LIBRARY_ROOT: /data
+      HUB_HOST: 0.0.0.0
+      HUB_ALLOW_ANY_BIND: "1"
+      HUB_PORT: "8742"
+      HUB_WEB_DIST: /app/src/web/dist
+    command: ["sh", "-c", "homelab-atlas migrate && homelab-atlas seed && homelab-atlas serve"]
+    ports:
+      - "127.0.0.1:8742:8742"
+    volumes:
+      - atlas-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8742/api/v1/health', timeout=2).read()",
+        ]
+      interval: 15s
+      timeout: 3s
+      start_period: 25s
+      retries: 4
+
+volumes:
+  atlas-data:

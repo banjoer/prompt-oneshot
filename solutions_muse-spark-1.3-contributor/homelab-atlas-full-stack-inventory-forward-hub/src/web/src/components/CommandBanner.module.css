@@ -1,0 +1,55 @@
+.live {
+  min-height: 0;
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.banner strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.banner span {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.running {
+  border-color: #bfdbfe;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.applied {
+  border-color: #bbf7d0;
+  background: var(--online-soft);
+  color: #15803d;
+}
+
+.failed {
+  border-color: #fecaca;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.spin {
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

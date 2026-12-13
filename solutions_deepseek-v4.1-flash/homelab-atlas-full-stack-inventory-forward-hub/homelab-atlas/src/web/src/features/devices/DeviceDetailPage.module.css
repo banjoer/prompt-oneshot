@@ -1,0 +1,78 @@
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.titleRow h1 {
+  margin-right: 2px;
+}
+
+.notes {
+  margin-top: 8px;
+  color: #475467;
+  font-size: 13px;
+  max-width: 70ch;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.forwardList {
+  display: flex;
+  flex-direction: column;
+}
+
+.forwardLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.forwardLine:last-child {
+  border-bottom: 0;
+}
+
+.forwardMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+@media (max-width: 900px) {
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .actions {
+    width: 100%;
+  }
+
+  .actions .btn {
+    flex: 1 1 calc(50% - 6px);
+  }
+}

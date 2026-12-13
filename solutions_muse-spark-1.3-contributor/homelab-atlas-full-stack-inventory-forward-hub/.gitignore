@@ -1,0 +1,11 @@
+# Runtime data and build products
+.data/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+src/web/node_modules/
+src/web/dist/
+.env
+.DS_Store
+*.log

@@ -1,0 +1,23 @@
+services:
+  atlas:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: homelab-atlas:local
+    ports:
+      - "127.0.0.1:8742:8742"
+    environment:
+      HUB_ADMIN_PASSWORD: ${HUB_ADMIN_PASSWORD:-atlas-demo}
+      HUB_SESSION_SECRET: ${HUB_SESSION_SECRET:-atlas-demo-session-secret-change-me}
+      HUB_VPS_HOST: ${HUB_VPS_HOST:-vps.local}
+      HUB_SSH_USER: ${HUB_SSH_USER:-pedro}
+      HUB_LIBRARY_ROOT: /data
+      HUB_HOST: 0.0.0.0
+      HUB_ALLOW_NON_LOOPBACK: "1"
+      HUB_WEB_DIST: /app/src/web/dist
+    volumes:
+      - atlas-data:/data
+    restart: unless-stopped
+
+volumes:
+  atlas-data:

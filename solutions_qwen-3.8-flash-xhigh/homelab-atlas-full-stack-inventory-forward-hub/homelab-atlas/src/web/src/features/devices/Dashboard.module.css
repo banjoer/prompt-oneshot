@@ -1,0 +1,246 @@
+.pageHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pageHead h1 {
+  margin-bottom: 3px;
+}
+
+.updated {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summaryCard {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summaryLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.summaryValue {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.toolbar {
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.searchRow {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.searchIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  background: #fbfcfd;
+  flex: none;
+}
+
+.search {
+  flex: 1;
+}
+
+.compact {
+  width: auto;
+  min-width: 140px;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chipRow {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.filterChip {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.filterChip:hover {
+  background: #f9fafb;
+}
+
+.filterChipActive {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.tableCard {
+  overflow: hidden;
+}
+
+.deviceCell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.deviceName {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.deviceName:hover {
+  color: var(--accent);
+}
+
+.ipList {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.flags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.cardList {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  color: var(--text);
+}
+
+.deviceCard:hover {
+  text-decoration: none;
+  border-color: #c7d7fe;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.unknownGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.unknownCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  color: var(--text);
+}
+
+.unknownCard:hover {
+  border-color: #fde68a;
+  text-decoration: none;
+}
+
+@media (max-width: 860px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pageHead h1 {
+    font-size: 21px;
+  }
+
+  .searchRow {
+    flex-wrap: wrap;
+  }
+
+  .search {
+    flex-basis: calc(100% - 45px);
+  }
+
+  .compact {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .tableCard {
+    display: none;
+  }
+
+  .cardList {
+    display: flex;
+  }
+}
+
+@media (max-width: 420px) {
+  .summaryValue {
+    font-size: 24px;
+  }
+}

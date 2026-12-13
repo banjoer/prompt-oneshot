@@ -1,0 +1,295 @@
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.steps li span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 10.5px;
+}
+
+.stepDone {
+  color: #15803d !important;
+}
+
+.stepDone span {
+  border-color: #bbf7d0 !important;
+  background: var(--online-soft) !important;
+  color: #15803d;
+}
+
+.stepActive {
+  color: var(--text) !important;
+}
+
+.stepActive span {
+  border-color: var(--accent) !important;
+  background: var(--accent) !important;
+  color: #fff;
+}
+
+.steps li:not(:last-child)::after {
+  content: "";
+  width: 18px;
+  height: 1px;
+  margin-left: 4px;
+  background: var(--line);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 13px;
+}
+
+.field span {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.11);
+  outline: none;
+}
+
+.field input:disabled,
+.field select:disabled {
+  background: #f8fafc;
+  color: var(--muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 13px;
+  font-size: 12.5px;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.fieldError {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.preview {
+  display: grid;
+  gap: 14px;
+}
+
+.previewBlock {
+  display: grid;
+  gap: 6px;
+}
+
+.previewBlock h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.diff {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0f172a;
+  overflow-x: auto;
+}
+
+.diff code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: pre;
+}
+
+.add {
+  color: #4ade80;
+}
+
+.remove {
+  color: #94a3b8;
+}
+
+.same {
+  color: #93c5fd;
+}
+
+.warn {
+  color: #fbbf24;
+}
+
+.snippet {
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.termius,
+.summary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.termius div,
+.summary div {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fcfcfd;
+  min-width: 0;
+}
+
+.termius dt,
+.summary dt {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.termius dd,
+.summary dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.collision {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: var(--danger-soft);
+  color: #991b1b;
+  font-size: 12.5px;
+}
+
+.collision p {
+  margin-top: 2px;
+}
+
+.collision ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.observed {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: #1e40af;
+  font-size: 11.5px;
+}
+
+.observed span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.warning {
+  color: #b45309;
+  font-size: 11.5px;
+}
+
+.confirm {
+  display: grid;
+  gap: 13px;
+}
+
+.confirm h4 {
+  font-size: 13px;
+}
+
+.summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .termius,
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}

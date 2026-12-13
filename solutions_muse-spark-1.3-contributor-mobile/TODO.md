@@ -22,3 +22,4 @@
 | Conveyor Lab — Factory Automation Sim | Extreme | done |
 | Trophy Tide — Knights Tower Defense & Whale Boss | Extreme | done |
 | BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | Extreme | done |
+| Homelab Atlas — Full-Stack Inventory, Presence & SSH Forward Hub | Extreme | done |

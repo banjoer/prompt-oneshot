@@ -1,0 +1,43 @@
+.rowActions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.unknownList {
+  display: flex;
+  flex-direction: column;
+}
+
+.unknownRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.unknownRow:last-child {
+  border-bottom: 0;
+}
+
+.unknownMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.infoBanner {
+  border-color: #bfd3fb;
+  background: #eff4ff;
+  color: #1d4ed8;
+}
+
+@media (max-width: 760px) {
+  .rowActions {
+    justify-content: flex-start;
+  }
+}

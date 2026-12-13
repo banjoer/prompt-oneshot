@@ -1,0 +1,22 @@
+services:
+  atlas:
+    build: .
+    container_name: homelab-atlas
+    ports:
+      - "127.0.0.1:8742:8742"
+    environment:
+      HUB_ADMIN_PASSWORD: atlas-demo
+      HUB_SESSION_SECRET: atlas-compose-session-secret-change-me
+      HUB_LIBRARY_ROOT: /data
+      HUB_VPS_HOST: vps.local
+      HUB_SSH_USER: pedro
+      # The container listens on its bridge interface; compose publishes it to
+      # host loopback only (127.0.0.1:8742). HUB_CONTAINER unlocks that one bind.
+      HUB_HOST: 0.0.0.0
+      HUB_CONTAINER: "1"
+    volumes:
+      - atlas-data:/data
+    restart: unless-stopped
+
+volumes:
+  atlas-data:

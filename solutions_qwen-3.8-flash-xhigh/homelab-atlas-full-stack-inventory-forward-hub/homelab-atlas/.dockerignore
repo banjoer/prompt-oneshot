@@ -1,0 +1,10 @@
+.git
+.venv
+.data
+__pycache__
+*.pyc
+src/web/node_modules
+src/web/dist
+node_modules
+.pytest_cache
+.DS_Store

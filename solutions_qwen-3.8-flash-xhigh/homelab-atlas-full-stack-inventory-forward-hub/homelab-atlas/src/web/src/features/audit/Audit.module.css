@@ -1,0 +1,60 @@
+.pageHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pageHead h1 {
+  margin-bottom: 3px;
+}
+
+.filters {
+  padding: 13px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.tableCard {
+  overflow: hidden;
+}
+
+.details summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.diffGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+  min-width: 420px;
+}
+
+.pre {
+  margin: 4px 0 0;
+  background: #fbfcfd;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 260px;
+  overflow: auto;
+}
+
+@media (max-width: 860px) {
+  .pageHead h1 {
+    font-size: 21px;
+  }
+
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,157 @@
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchWrap svg {
+  position: absolute;
+  left: 11px;
+  color: var(--muted);
+}
+
+.searchWrap .input {
+  padding-left: 33px;
+}
+
+.stateChips {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: #f2f4f7;
+  border-radius: 10px;
+}
+
+.chipButton {
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #475467;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.chipButton:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.chipActive {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+  font-weight: 600;
+}
+
+.table td {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.flags {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mobileList {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.deviceCard:hover {
+  text-decoration: none;
+  border-color: #cfd4dc;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardName {
+  font-weight: 650;
+  font-size: 15px;
+}
+
+.cardMeta {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.unknownSection {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.unknownList {
+  display: grid;
+  gap: 6px;
+}
+
+.unknownItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+
+.unknownItem:hover {
+  background: #fafbfc;
+  text-decoration: none;
+}
+
+.unknownItem .chip {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .mobileList {
+    display: flex;
+  }
+
+  .table {
+    display: none;
+  }
+
+  .searchWrap {
+    width: 100%;
+  }
+
+  .stateChips {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

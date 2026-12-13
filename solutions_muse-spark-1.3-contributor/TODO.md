@@ -66,3 +66,4 @@ Status legend: ⏳ Pending · 🚧 In progress · ✅ Done · ❌ Failed
 | Rigsmith — SVG Character Factory | 🔴 Extreme | ✅ Done |
 | Balamba — tmux Agent Workspace | 🔴 Extreme | ✅ Done |
 | BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | 🔴 Extreme | ✅ Done |
+| Homelab Atlas — Full-Stack Inventory, Presence & SSH Forward Hub | 🔴 Extreme | ✅ Done |
