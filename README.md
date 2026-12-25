@@ -113,6 +113,7 @@ effort, if known).
 | BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | HTML/CSS/JS (single file, sql.js) | 🔴 Extreme | [prompt](oneshots/brokerlens-sqlite-jobs-topology-explorer.md) | DeepSeek V4.1 Flash 1017 · from issue #3 |
 | Homelab Atlas — Full-Stack Inventory, Presence & SSH Forward Hub | Python + SQLite + React | 🔴 Extreme | [prompt](oneshots/homelab-atlas-full-stack-inventory-forward-hub.md) | DeepSeek V4.1 Flash 1017 |
 | Blackbox — Offline Incident Recall TUI | Python (Textual) | 🟠 Hard | [prompt](oneshots/blackbox-offline-incident-recall-tui.md) | DeepSeek V4.1 Flash 1017 |
+| Switchyard — A Repo-Native Software Factory for GitHub Tickets | Python (stdlib) + git/gh/OpenCode ACP | 🔴 Extreme | [prompt](oneshots/switchyard-software-factory.md) | DeepSeek V4.1 Flash 1214 |
 
 <!-- Row template:
 | <Title> | <e.g. Python, SQLite> | <🟢/🟡/🟠/🔴> <Easy/Medium/Hard/Extreme> | [prompt](oneshots/<file>.md) | <model name> · thinking: <effort, if known> |
