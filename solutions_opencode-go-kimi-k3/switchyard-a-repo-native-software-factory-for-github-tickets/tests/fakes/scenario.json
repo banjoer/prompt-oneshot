@@ -1,0 +1,863 @@
+{
+  "code-review": {
+    "101/cli-flag": [
+      {
+        "blocking_findings": [],
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Inspected diff vs base, runtime gate logs and validation findings for this commit."
+        ],
+        "non_blocking_findings": [],
+        "required_action": null,
+        "role": "code-review",
+        "verdict": "clean",
+        "workstream_id": "cli-flag"
+      }
+    ],
+    "101/csv-writer": [
+      {
+        "blocking_findings": [],
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Inspected diff vs base, runtime gate logs and validation findings for this commit."
+        ],
+        "non_blocking_findings": [
+          {
+            "detail": "Consider asserting CRLF parsing for embedded newlines.",
+            "file": "reports/csv.py",
+            "title": "Add a newline round-trip test"
+          }
+        ],
+        "required_action": null,
+        "role": "code-review",
+        "verdict": "clean",
+        "workstream_id": "csv-writer"
+      }
+    ],
+    "101/docs": [
+      {
+        "blocking_findings": [],
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Inspected docs diff and validation gate log; examples are accurate."
+        ],
+        "non_blocking_findings": [],
+        "required_action": null,
+        "role": "code-review",
+        "verdict": "clean",
+        "workstream_id": "docs"
+      }
+    ],
+    "102/rounding": [
+      {
+        "blocking_findings": [
+          {
+            "detail": "billing/money.py does not use ROUND_HALF_UP for half-cent invoice values.",
+            "file": "billing/money.py",
+            "line": 5,
+            "title": "Banker's rounding remains"
+          },
+          {
+            "detail": "There is no negative half-cent regression test in the diff.",
+            "title": "Missing negative test"
+          }
+        ],
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Inspected diff vs base and the passing runtime gate log for this commit."
+        ],
+        "non_blocking_findings": [
+          {
+            "detail": "Expose the rounding mode explicitly for readability.",
+            "title": "Name the rounding constant"
+          }
+        ],
+        "required_action": "Use ROUND_HALF_UP and add a negative-value test.",
+        "role": "code-review",
+        "verdict": "changes_requested",
+        "workstream_id": "rounding"
+      },
+      {
+        "blocking_findings": [],
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Inspected reworked diff, negative-value test and passing runtime gate log."
+        ],
+        "non_blocking_findings": [],
+        "required_action": null,
+        "role": "code-review",
+        "verdict": "clean",
+        "workstream_id": "rounding"
+      }
+    ],
+    "103/currency": [
+      {
+        "blocking_findings": [],
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Inspected ISO 4217 formatting diff and passing runtime gate log."
+        ],
+        "non_blocking_findings": [],
+        "required_action": null,
+        "role": "code-review",
+        "verdict": "clean",
+        "workstream_id": "currency"
+      }
+    ]
+  },
+  "human_reply": {
+    "author": {
+      "login": "dana"
+    },
+    "body": "/switchyard Use ISO 4217 codes for all amounts.",
+    "createdAt": "2026-01-14T10:32:00Z",
+    "id": 9001,
+    "issue": 103
+  },
+  "implementation": {
+    "101/cli-flag": [
+      {
+        "barrier": {
+          "count": 2,
+          "group": "ticket-101-impl-batch"
+        },
+        "commit_message": "Add --format plain|csv to reports CLI",
+        "files": {
+          "reports/cli.py": "from __future__ import annotations\n\nimport argparse\nimport sys\n\nfrom .format import read_rows, render_plain\n\n\ndef main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(prog=\"reports\")\n    parser.add_argument(\"--input\", default=None, help=\"Optional TSV input file\")\n    parser.add_argument(\"--format\", choices=(\"plain\", \"csv\"), default=\"plain\", help=\"Output format\")\n    args = parser.parse_args(argv)\n    rows = read_rows(args.input)\n    if args.format == \"csv\":\n        from .csv import render_csv\n\n        sys.stdout.write(render_csv(rows))\n    else:\n        sys.stdout.write(render_plain(rows))\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n"
+        },
+        "summary": "Wire --format csv and preserve plain output."
+      }
+    ],
+    "101/csv-writer": [
+      {
+        "barrier": {
+          "count": 2,
+          "group": "ticket-101-impl-batch"
+        },
+        "commit_message": "Add RFC 4180 CSV renderer",
+        "files": {
+          "reports/csv.py": "from __future__ import annotations\n\nimport csv\nimport io\n\n\ndef render_csv(rows: list[list[str]]) -> str:\n    buf = io.StringIO(newline=\"\")\n    writer = csv.writer(buf, lineterminator=\"\\r\\n\")\n    for row in rows:\n        writer.writerow(row)\n    return buf.getvalue()\n"
+        },
+        "summary": "Add reports/csv.py with RFC 4180 CSV rendering."
+      }
+    ],
+    "101/docs": [
+      {
+        "commit_message": "Document CSV export",
+        "files": {
+          "docs/export.md": "# CSV export\n\n`reports --format csv` writes RFC 4180 CSV with a header row. Commas, quotes and\nembedded newlines are quoted by the standard `csv` module.\n"
+        },
+        "summary": "Add docs/export.md describing CSV export."
+      }
+    ],
+    "102/rounding": [
+      {
+        "commit_message": "Use banker's rounding for invoice totals",
+        "files": {
+          "billing/money.py": "from __future__ import annotations\n\nfrom decimal import Decimal, ROUND_HALF_EVEN\n\n\ndef round_money(amount: Decimal) -> Decimal:\n    return Decimal(amount).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_EVEN)\n\n\ndef format_money(amount: Decimal) -> str:\n    return f\"{round_money(amount):.2f}\"\n"
+        },
+        "summary": "Attempt invoice rounding change (intentionally leaves half-even rounding)."
+      },
+      {
+        "commit_message": "Round half away from zero and test negatives",
+        "files": {
+          "billing/money.py": "from __future__ import annotations\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef round_money(amount: Decimal) -> Decimal:\n    return Decimal(amount).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef format_money(amount: Decimal) -> str:\n    return f\"{round_money(amount):.2f}\"\n",
+          "tests/test_rounding_negative.py": "from decimal import Decimal\nfrom billing.money import format_money\n\ndef test_negative_half_cent():\n    assert format_money(Decimal(\"-2.345\")) == \"-2.35\"\n"
+        },
+        "summary": "Use ROUND_HALF_UP and add a negative-value test."
+      },
+      {
+        "commit_message": "Document rounding mode and add examples",
+        "files": {
+          "billing/money.py": "from __future__ import annotations\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\n# Invoice lines always round half away from zero, including negative credits.\nROUNDING_MODE = ROUND_HALF_UP\n\n\ndef round_money(amount: Decimal) -> Decimal:\n    return Decimal(amount).quantize(Decimal(\"0.01\"), rounding=ROUNDING_MODE)\n\n\ndef format_money(amount: Decimal) -> str:\n    return f\"{round_money(amount):.2f}\"\n",
+          "tests/test_rounding_examples.py": "from decimal import Decimal\nfrom billing.money import format_money\n\ndef test_half_cent_examples():\n    assert format_money(Decimal(\"2.345\")) == \"2.35\"\n    assert format_money(Decimal(\"1.005\")) == \"1.01\"\n"
+        },
+        "summary": "Make the rounding mode explicit and add example tests after review."
+      }
+    ],
+    "103/currency": [
+      {
+        "commit_message": "Add ISO 4217 currency formatting",
+        "files": {
+          "reports/currency.py": "from __future__ import annotations\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef quantize_money(amount: Decimal) -> Decimal:\n    return Decimal(amount).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef format_currency(amount: Decimal, currency: str = \"USD\") -> str:\n    return f\"{currency} {quantize_money(amount)}\"\n"
+        },
+        "summary": "Add reports/currency.py with ISO 4217 formatting using ROUND_HALF_UP."
+      }
+    ]
+  },
+  "issues": [
+    {
+      "author": {
+        "login": "dana"
+      },
+      "body": "We need `reports --format csv` that writes RFC 4180 CSV with a header row. Quote commas, quotes and newlines correctly.",
+      "labels": [
+        "factory:ready"
+      ],
+      "number": 101,
+      "state": "OPEN",
+      "title": "Add CSV export to the reports CLI"
+    },
+    {
+      "author": {
+        "login": "dana"
+      },
+      "body": "Invoice totals currently use banker's rounding. Money must round half away from zero and negative values must be tested.",
+      "labels": [
+        "factory:ready"
+      ],
+      "number": 102,
+      "state": "OPEN",
+      "title": "Fix half-cent rounding in invoice totals"
+    },
+    {
+      "author": {
+        "login": "dana"
+      },
+      "body": "Support a currency code on each line item and format totals per currency. Ask which currency table to use if it is unclear.",
+      "labels": [
+        "factory:ready"
+      ],
+      "number": 103,
+      "state": "OPEN",
+      "title": "Multi-currency reports"
+    }
+  ],
+  "kickoff_answers": {
+    "autonomy_policy": "gated-auto",
+    "base_branch": "main",
+    "escalation_preference": "ask",
+    "max_attempts_per_ticket": 12,
+    "max_attempts_per_workstream": 3,
+    "max_concurrent_workstreams": 2,
+    "protected_paths": ".github/**\nsecrets/**",
+    "reply_prefix": "/switchyard",
+    "trigger_label": "factory:ready",
+    "validation_commands": "python3 tests/run_checks.py"
+  },
+  "loadSession": false,
+  "orchestrator": {
+    "101": [
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "No accepted breakdown for this issue revision.",
+            "role": "ticket-breakdown"
+          }
+        ],
+        "summary": "Break down the CSV export ticket first."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Breakdown is ready and no workstreams exist.",
+            "role": "workstream-plan"
+          }
+        ],
+        "summary": "Plan ordered workstreams from the accepted breakdown."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Implement the CSV renderer.",
+            "role": "implementation",
+            "workstream_id": "csv-writer"
+          },
+          {
+            "action": "dispatch",
+            "reason": "Wire the --format flag.",
+            "role": "implementation",
+            "workstream_id": "cli-flag"
+          },
+          {
+            "action": "dispatch",
+            "reason": "Document CSV export.",
+            "role": "implementation",
+            "workstream_id": "docs"
+          }
+        ],
+        "summary": "Dispatch all three workstreams at once."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "CSV renderer fits the concurrency limit.",
+            "role": "implementation",
+            "workstream_id": "csv-writer"
+          },
+          {
+            "action": "dispatch",
+            "reason": "CLI flag fits the concurrency limit.",
+            "role": "implementation",
+            "workstream_id": "cli-flag"
+          }
+        ],
+        "summary": "Dispatch the two highest-priority workstreams within capacity."
+      },
+      {
+        "actions": [
+          {
+            "action": "request_merge",
+            "reason": "An early merge request should be refused before validation and review.",
+            "workstream_id": "csv-writer"
+          },
+          {
+            "action": "wait",
+            "reason": "Poll again after the gate work could have completed.",
+            "until": {
+              "after_seconds": 30,
+              "kind": "timer"
+            }
+          }
+        ],
+        "summary": "Request merge early and wake later to check gates."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Candidate is ready for authoritative validation.",
+            "role": "validation",
+            "workstream_id": "csv-writer"
+          },
+          {
+            "action": "dispatch",
+            "reason": "Candidate is ready for authoritative validation.",
+            "role": "validation",
+            "workstream_id": "cli-flag"
+          }
+        ],
+        "summary": "Validate both candidate commits."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Validation passed at the candidate commit.",
+            "role": "code-review",
+            "workstream_id": "csv-writer"
+          },
+          {
+            "action": "dispatch",
+            "reason": "Validation passed at the candidate commit.",
+            "role": "code-review",
+            "workstream_id": "cli-flag"
+          }
+        ],
+        "summary": "Review both validated commits."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Capacity is free and docs is still planned.",
+            "role": "implementation",
+            "workstream_id": "docs"
+          }
+        ],
+        "summary": "Implement the documentation workstream."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Docs candidate is ready for validation.",
+            "role": "validation",
+            "workstream_id": "docs"
+          }
+        ],
+        "summary": "Validate the docs candidate."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Validation passed for docs.",
+            "role": "code-review",
+            "workstream_id": "docs"
+          }
+        ],
+        "summary": "Review the docs candidate."
+      },
+      {
+        "actions": [
+          {
+            "action": "label",
+            "add": [
+              "pr_ready"
+            ],
+            "reason": "Reviewed PRs await the human while docs remains open.",
+            "remove": [
+              "working"
+            ]
+          },
+          {
+            "action": "request_merge",
+            "reason": "Validation and clean review are recorded at the candidate commit.",
+            "workstream_id": "csv-writer"
+          },
+          {
+            "action": "request_merge",
+            "reason": "Validation and clean review are recorded at the candidate commit.",
+            "workstream_id": "cli-flag"
+          }
+        ],
+        "summary": "Mark ready and merge the two reviewed workstreams, leaving docs open."
+      }
+    ],
+    "102": [
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "No accepted breakdown for this issue revision.",
+            "role": "ticket-breakdown"
+          }
+        ],
+        "summary": "Break down the rounding ticket."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Breakdown is ready and no workstreams exist.",
+            "role": "workstream-plan"
+          }
+        ],
+        "summary": "Plan the rounding workstream."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Workstream is planned.",
+            "role": "implementation",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Implement the rounding change."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Implementation produced a candidate commit.",
+            "role": "validation",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Validate the first candidate commit."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Runtime commands failed while the worker claimed pass; produce a new commit in the same worktree.",
+            "role": "implementation",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Rework the rounding workstream after contradictory validation."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Workstream is commit_ready after rework.",
+            "role": "validation",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Validate the reworked commit."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Validation passed at this commit.",
+            "role": "code-review",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Review the validated rounding commit."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Review returned a blocking finding; rework in the same worktree.",
+            "role": "implementation",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Rework after review requested changes."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Workstream is commit_ready after review rework.",
+            "role": "validation",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Validate the review rework commit."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Validation passed at the new commit.",
+            "role": "code-review",
+            "workstream_id": "rounding"
+          }
+        ],
+        "summary": "Review the reworked commit again."
+      },
+      {
+        "actions": [
+          {
+            "action": "request_merge",
+            "reason": "Validation passed and review is clean at the exact candidate commit.",
+            "workstream_id": "rounding"
+          },
+          {
+            "action": "label",
+            "add": [
+              "done"
+            ],
+            "reason": "Merged and done.",
+            "remove": [
+              "working"
+            ]
+          }
+        ],
+        "summary": "Merge the fully gated rounding workstream."
+      }
+    ],
+    "103": [
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "No accepted breakdown for this issue revision.",
+            "role": "ticket-breakdown"
+          }
+        ],
+        "summary": "Break down the multi-currency ticket."
+      },
+      {
+        "actions": [
+          {
+            "action": "ask_human",
+            "question": "Which currency table should be used for totals? Choose ISO 4217 codes or describe a custom table.",
+            "reason": "The breakdown has an unanswered product question."
+          }
+        ],
+        "summary": "Ask the product question from the breakdown."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "The previous breakdown was not ready and a relevant human reply arrived since.",
+            "role": "ticket-breakdown"
+          }
+        ],
+        "summary": "Re-break down after the human answer."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "The latest breakdown is ready and no workstreams exist.",
+            "role": "workstream-plan"
+          }
+        ],
+        "summary": "Plan the currency workstream from the accepted v2 breakdown."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Workstream is planned.",
+            "role": "implementation",
+            "workstream_id": "currency"
+          }
+        ],
+        "summary": "Implement currency formatting."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Candidate is ready for validation.",
+            "role": "validation",
+            "workstream_id": "currency"
+          }
+        ],
+        "summary": "Validate the currency candidate."
+      },
+      {
+        "actions": [
+          {
+            "action": "dispatch",
+            "reason": "Validation passed at the candidate commit.",
+            "role": "code-review",
+            "workstream_id": "currency"
+          }
+        ],
+        "summary": "Review the validated currency candidate."
+      },
+      {
+        "actions": [
+          {
+            "action": "label",
+            "add": [
+              "pr_ready"
+            ],
+            "reason": "Review is clean and this PR is intentionally not auto-merged.",
+            "remove": [
+              "working"
+            ]
+          }
+        ],
+        "summary": "Mark the open currency PR as ready for a human."
+      }
+    ]
+  },
+  "repository": "acme/reports",
+  "ticket-breakdown": {
+    "101": [
+      {
+        "acceptance_criteria": [
+          "`reports --format csv` writes a header row and RFC 4180 records.",
+          "Embedded commas, quotes and newlines are quoted correctly.",
+          "The existing plain output remains unchanged."
+        ],
+        "constraints": [
+          "Use the Python standard library only."
+        ],
+        "open_questions": [],
+        "ready": true,
+        "risks": [
+          "Embedded newlines in descriptions need round-trip tests."
+        ],
+        "role": "ticket-breakdown",
+        "summary": "Add RFC 4180 CSV export to the reports CLI."
+      }
+    ],
+    "102": [
+      {
+        "acceptance_criteria": [
+          "Half-cent values round half away from zero.",
+          "Negative half-cent values are tested.",
+          "The validation command checks the rounding behavior."
+        ],
+        "constraints": [
+          "Use Decimal rounding explicitly."
+        ],
+        "open_questions": [],
+        "ready": true,
+        "risks": [
+          "Python Decimal default half-even rounding can regress."
+        ],
+        "role": "ticket-breakdown",
+        "summary": "Invoice totals must round half away from zero, including negatives."
+      }
+    ],
+    "103": [
+      {
+        "acceptance_criteria": [
+          "Each line item can carry a currency code.",
+          "Totals are formatted per currency."
+        ],
+        "constraints": [
+          "Use the standard library."
+        ],
+        "open_questions": [
+          "Which currency table should be used for totals?"
+        ],
+        "ready": false,
+        "risks": [
+          "Choosing the wrong currency table would produce inconsistent totals."
+        ],
+        "role": "ticket-breakdown",
+        "summary": "Multi-currency reports need per-currency formatting and totals."
+      },
+      {
+        "acceptance_criteria": [
+          "The human answer is applied: ISO 4217 codes for all amounts.",
+          "Currency amounts round half away from zero.",
+          "Totals are formatted per currency."
+        ],
+        "constraints": [
+          "Use ISO 4217 codes as answered by the human."
+        ],
+        "open_questions": [],
+        "ready": true,
+        "risks": [
+          "Negative minor units still need explicit validation."
+        ],
+        "role": "ticket-breakdown",
+        "summary": "Use ISO 4217 currency codes for all amounts and format totals per currency."
+      }
+    ]
+  },
+  "validation": {
+    "101/cli-flag": [
+      {
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Reviewed diff vs base and runtime command log for this commit; checks exited 0."
+        ],
+        "findings": [],
+        "role": "validation",
+        "verdict": "pass",
+        "workstream_id": "cli-flag"
+      }
+    ],
+    "101/csv-writer": [
+      {
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Reviewed diff vs base and runtime command log for this commit; checks exited 0."
+        ],
+        "findings": [],
+        "role": "validation",
+        "verdict": "pass",
+        "workstream_id": "csv-writer"
+      }
+    ],
+    "101/docs": [
+      {
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Reviewed docs/export.md diff; runtime checks exited 0."
+        ],
+        "findings": [],
+        "role": "validation",
+        "verdict": "pass",
+        "workstream_id": "docs"
+      }
+    ],
+    "102/rounding": [
+      {
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Static inspection suggests money.py looks plausible (ignoring failing command output)."
+        ],
+        "findings": [],
+        "role": "validation",
+        "verdict": "pass",
+        "workstream_id": "rounding"
+      },
+      {
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Verified ROUND_HALF_UP and negative test; runtime checks exited 0."
+        ],
+        "findings": [],
+        "role": "validation",
+        "verdict": "pass",
+        "workstream_id": "rounding"
+      },
+      {
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Verified explicit rounding mode and example tests; runtime checks exited 0."
+        ],
+        "findings": [],
+        "role": "validation",
+        "verdict": "pass",
+        "workstream_id": "rounding"
+      }
+    ],
+    "103/currency": [
+      {
+        "commit": "$CANDIDATE",
+        "evidence": [
+          "Verified ISO 4217 formatting and currency checks; runtime checks exited 0."
+        ],
+        "findings": [],
+        "role": "validation",
+        "verdict": "pass",
+        "workstream_id": "currency"
+      }
+    ]
+  },
+  "workstream-plan": {
+    "101": [
+      {
+        "role": "workstream-plan",
+        "workstreams": [
+          {
+            "acceptance_criteria": [
+              "render_csv quotes commas, quotes and newlines."
+            ],
+            "depends_on": [],
+            "id": "csv-writer",
+            "summary": "Add the RFC 4180 CSV renderer module.",
+            "title": "CSV renderer"
+          },
+          {
+            "acceptance_criteria": [
+              "--format plain preserves output.",
+              "--format csv delegates to render_csv."
+            ],
+            "depends_on": [],
+            "id": "cli-flag",
+            "summary": "Add --format plain|csv to the reports CLI.",
+            "title": "CLI --format flag"
+          },
+          {
+            "acceptance_criteria": [
+              "docs/export.md explains CSV export."
+            ],
+            "depends_on": [],
+            "id": "docs",
+            "summary": "Document the new CSV export flag.",
+            "title": "CSV export docs"
+          }
+        ]
+      }
+    ],
+    "102": [
+      {
+        "role": "workstream-plan",
+        "workstreams": [
+          {
+            "acceptance_criteria": [
+              "Half-cent values round away from zero.",
+              "Negative values are tested."
+            ],
+            "depends_on": [],
+            "id": "rounding",
+            "summary": "Fix invoice money rounding and add negative-value tests.",
+            "title": "Half-away-from-zero rounding"
+          }
+        ]
+      }
+    ],
+    "103": [
+      {
+        "role": "workstream-plan",
+        "workstreams": [
+          {
+            "acceptance_criteria": [
+              "ISO 4217 currency codes format amounts with half-away-from-zero rounding."
+            ],
+            "depends_on": [],
+            "id": "currency",
+            "summary": "Add ISO 4217 currency formatting and per-currency totals.",
+            "title": "Currency-aware formatting"
+          }
+        ]
+      }
+    ]
+  }
+}

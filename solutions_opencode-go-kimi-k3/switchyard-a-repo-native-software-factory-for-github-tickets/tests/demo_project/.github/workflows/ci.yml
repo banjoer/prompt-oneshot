@@ -1,0 +1,7 @@
+name: demo-checks
+on: [push]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - run: python3 tests/run_checks.py

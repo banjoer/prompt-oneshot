@@ -1,0 +1,91 @@
+# Trigger template only: this workflow never installs Switchyard on first run.
+# Use a self-hosted runner with a persistent, preinstalled checkout and existing
+# gh/ACP authentication. Fresh GitHub-hosted checkouts have no active install;
+# bin/switchyard tick deliberately exits 3 in that situation.
+name: switchyard-tick
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  check_run:
+    types: [completed]
+  check_suite:
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: "Optional ticket number for a manual event"
+        required: false
+        type: number
+      request_id:
+        description: "Stable dedupe request ID (required when ticket is set)"
+        required: false
+        type: string
+
+concurrency:
+  group: switchyard-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: write
+  checks: read
+
+jobs:
+  tick:
+    # The runner must be persistent and preconfigured; do not remove this guard
+    # without supplying equivalent external install/state restore and persistence.
+    runs-on: self-hosted
+    steps:
+      - name: Verify persistent toolkit checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x bin/switchyard
+          test -d switchyard
+          test -d blueprints
+          test -L .factory/active
+          test -d .factory/state
+
+      # checkout@v4 may be used on a persistent self-hosted workspace with clean:false.
+      # If your runner maintains the checkout externally, omit this step and cd there.
+      - name: Update existing checkout without discarding factory state
+        uses: actions/checkout@v4
+        with:
+          clean: false
+          fetch-depth: 0
+
+      - name: Verify existing authentication (never print or store tokens)
+        shell: bash
+        run: gh auth status
+
+      - name: Validate install, state, commands and ACP handshake
+        shell: bash
+        run: bin/switchyard doctor
+
+      - name: Run one serialized Switchyard tick
+        shell: bash
+        env:
+          SWITCHYARD_TICKET: ${{ github.event.inputs.ticket }}
+          SWITCHYARD_REQUEST_ID: ${{ github.event.inputs.request_id }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${SWITCHYARD_TICKET}" || -n "${SWITCHYARD_REQUEST_ID}" ]]; then
+            test -n "${SWITCHYARD_TICKET}"
+            test -n "${SWITCHYARD_REQUEST_ID}"
+            bin/switchyard tick --manual --ticket "${SWITCHYARD_TICKET}" --request-id "${SWITCHYARD_REQUEST_ID}"
+          else
+            bin/switchyard tick
+          fi
+
+# Alternative hosted-runner deployments must restore .factory/active and
+# .factory/state before the verification steps and persist them afterward via an
+# external access-controlled store. Do not upload tokens, prompts, logs, state DB,
+# or generation content as public artifacts.

@@ -1,0 +1,13 @@
+{
+  "base_branch": "main",
+  "trigger_label": "factory:ready",
+  "reply_prefix": "/switchyard",
+  "validation_commands": "python3 tests/run_checks.py",
+  "protected_paths": ".github/**\nsecrets/**",
+  "max_concurrent_workstreams": 2,
+  "max_attempts_per_workstream": 3,
+  "max_attempts_per_ticket": 12,
+  "escalation_preference": "ask",
+  "autonomy_policy": "gated-auto",
+  "final_confirm": "install"
+}
