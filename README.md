@@ -114,6 +114,7 @@ effort, if known).
 | Homelab Atlas — Full-Stack Inventory, Presence & SSH Forward Hub | Python + SQLite + React | 🔴 Extreme | [prompt](oneshots/homelab-atlas-full-stack-inventory-forward-hub.md) | DeepSeek V4.1 Flash 1017 |
 | Blackbox — Offline Incident Recall TUI | Python (Textual) | 🟠 Hard | [prompt](oneshots/blackbox-offline-incident-recall-tui.md) | DeepSeek V4.1 Flash 1017 |
 | Switchyard — A Repo-Native Software Factory for GitHub Tickets | Python (stdlib) + git/gh/OpenCode ACP | 🔴 Extreme | [prompt](oneshots/switchyard-software-factory.md) | DeepSeek V4.1 Flash 1214 |
+| Mo-Chan — Big-Eye Motion Buddy | HTML/CSS/JS (standalone static page) | 🔴 Extreme | [prompt](oneshots/mo-chan-big-eye-motion-buddy.md) | DeepSeek V4.1 Flash · thinking: off |
 
 <!-- Row template:
 | <Title> | <e.g. Python, SQLite> | <🟢/🟡/🟠/🔴> <Easy/Medium/Hard/Extreme> | [prompt](oneshots/<file>.md) | <model name> · thinking: <effort, if known> |
