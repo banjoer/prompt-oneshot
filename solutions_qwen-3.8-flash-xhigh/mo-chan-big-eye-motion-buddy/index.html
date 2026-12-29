@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!--
+  Mo-Chan — Big-Eye Motion Buddy (floating-eyes edition)
+  Standalone static app · HTML/CSS/JS only · zero dependencies · no backend, no uploads.
+  Built: 2026-12-28 19:42 CET (UTC+01:00)
+  Author/model: Qwen 3.8 Flash (xhigh) via OpenCode
+  Entry point: index.html (companion files: styles.css, app.js — both local, no build step)
+  Run: python3 -m http.server 8080  →  http://localhost:8080/
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efede8">
+<meta name="description" content="Mo-Chan — floating glowing rounded-square eyes on a dark canvas, with pointer gestures, accelerometer reactions, synthesized babble, and a fully local mic/camera clip pipeline.">
+<title>Mo-Chan — Big-Eye Motion Buddy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070b'/%3E%3Crect x='13' y='20' width='16' height='20' rx='5' fill='%238ef4ff'/%3E%3Crect x='35' y='20' width='16' height='20' rx='5' fill='%238ef4ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">mo-chan</span>
+    <span class="top-emotion" aria-live="polite">Emotion: <strong id="topEmotion">idle</strong></span>
+  </div>
+  <div class="toggles" role="group" aria-label="Device and app controls">
+    <button id="micToggle" class="toggle" type="button" aria-pressed="false" aria-label="Microphone off" title="Microphone on/off">
+      <span class="dot" aria-hidden="true"></span><span class="btn-label">Mic</span> <span class="state" id="micStateLabel">OFF</span>
+    </button>
+    <button id="camToggle" class="toggle" type="button" aria-pressed="false" aria-label="Camera off" title="Camera on/off">
+      <span class="dot" aria-hidden="true"></span><span class="btn-label">Cam</span> <span class="state" id="camStateLabel">OFF</span>
+    </button>
+    <button id="voiceToggle" class="toggle" type="button" aria-pressed="true" aria-label="Avatar voice on" title="Mute or unmute avatar babble voice">
+      <span class="dot" aria-hidden="true"></span><span class="btn-label">Voice</span> <span class="state" id="voiceStateLabel">ON</span>
+    </button>
+    <button id="motionBtn" class="toggle motion-btn" type="button" aria-pressed="false" aria-label="Enable motion sensors for tilt and shake" title="Enable DeviceMotion for tilt, shake and inertial wobble">
+      <span class="dot" aria-hidden="true"></span><span class="btn-label" id="motionBtnLabel">Enable motion</span>
+    </button>
+    <button id="drawerToggle" class="icon-btn" type="button" aria-label="Open activity, clips, diagnostics and help" aria-expanded="false" aria-controls="drawer" title="Dashboard drawer">☰</button>
+  </div>
+</header>
+
+<div class="notices" aria-live="polite">
+  <div id="noticeBox" hidden></div>
+  <div id="errorBox" class="notice error" role="alert" hidden>
+    <span id="errorText"></span>
+    <button id="errorDismiss" type="button" aria-label="Dismiss error">Dismiss</button>
+  </div>
+</div>
+
+<main class="layout">
+  <section class="hero" aria-label="Avatar stage">
+    <div id="stage" class="stage" tabindex="0" role="application"
+         aria-label="Mo-Chan floating eyes on a dark canvas. Tap, double-tap, long-press, swipe, pinch, drag a circle, or tilt/shake a motion-capable device. Gaze follows the pointer.">
+      <svg id="avatar" viewBox="0 0 640 500" role="img" aria-label="Mo-Chan, glowing floating rounded-square eyes and a tiny mouth on a dark canvas">
+        <g id="charRoot">
+          <g id="bounceGroup">
+            <g id="headGroup">
+              <g class="screen-glow">
+                <g id="eyeL" transform="translate(250 240)">
+                  <rect id="eyeRectL" x="-42" y="-44" width="84" height="88" rx="22" fill="#8ef4ff"/>
+                </g>
+                <g id="eyeR" transform="translate(390 240)">
+                  <rect id="eyeRectR" x="-42" y="-44" width="84" height="88" rx="22" fill="#8ef4ff"/>
+                </g>
+                <g id="mouthGroup" transform="translate(320 340)">
+                  <path id="mouthPath" d="" fill="#8ef4ff"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      <div class="stage-caption">
+        <div id="hudGesture">Last gesture: <b>—</b></div>
+        <div class="stage-hint">tap · swipe · pinch · circle · tilt</div>
+        <div id="motionHint" class="motion-hint" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <div id="camPip" class="cam-pip" hidden>
+        <video id="camPreview" playsinline muted autoplay aria-label="Mirrored live camera preview"></video>
+        <span class="cam-tag">LIVE</span>
+      </div>
+
+      <div id="pausedBadge" class="paused-badge" hidden>Live paused for playback</div>
+    </div>
+  </section>
+</main>
+
+<div class="corner-actions">
+  <button id="pickerToggle" class="ghost-btn" type="button" aria-expanded="false" aria-controls="pickerSheet" aria-label="Show emotion picker">Emotions <span aria-hidden="true">▴</span></button>
+  <button id="gesturesBtn" class="ghost-btn" type="button" aria-label="Open gesture legend and help">Gestures <span aria-hidden="true">?</span></button>
+</div>
+
+<footer class="footer">
+  <span>Built <strong>2026-12-28 19:42 CET (UTC+01:00)</strong> · <strong>Qwen 3.8 Flash (xhigh) via OpenCode</strong></span>
+  <span class="privacy">100% local in your browser · no backend · no uploads · session-only clips</span>
+</footer>
+
+<!-- Emotion picker sheet (closed by default) -->
+<div id="pickerBackdrop" class="pop-backdrop" hidden></div>
+<div id="pickerSheet" class="picker-sheet" role="dialog" aria-label="Emotion picker" hidden>
+  <div class="sheet-head">
+    <span>Emotion</span>
+    <button id="pickerClose" class="mini-close" type="button" aria-label="Close emotion picker">Close</button>
+  </div>
+  <div class="picker" id="picker" role="group" aria-label="Emotion picker">
+    <button class="pick" type="button" data-emotion="idle" aria-pressed="true" aria-label="idle, key 1"><kbd>1</kbd><span>idle</span></button>
+    <button class="pick" type="button" data-emotion="curious" aria-pressed="false" aria-label="curious, key 2"><kbd>2</kbd><span>curious</span></button>
+    <button class="pick" type="button" data-emotion="happy" aria-pressed="false" aria-label="happy, key 3"><kbd>3</kbd><span>happy</span></button>
+    <button class="pick" type="button" data-emotion="surprised" aria-pressed="false" aria-label="surprised, key 4"><kbd>4</kbd><span>surprised</span></button>
+    <button class="pick" type="button" data-emotion="sleepy" aria-pressed="false" aria-label="sleepy, key 5"><kbd>5</kbd><span>sleepy</span></button>
+    <button class="pick" type="button" data-emotion="grumpy" aria-pressed="false" aria-label="grumpy, key 6"><kbd>6</kbd><span>grumpy</span></button>
+    <button class="pick" type="button" data-emotion="shy" aria-pressed="false" aria-label="shy, key 7"><kbd>7</kbd><span>shy</span></button>
+    <button class="pick" type="button" data-emotion="excited" aria-pressed="false" aria-label="excited, key 8"><kbd>8</kbd><span>excited</span></button>
+    <button class="pick" type="button" data-emotion="dizzy" aria-pressed="false" aria-label="dizzy, key 9"><kbd>9</kbd><span>dizzy</span></button>
+    <button class="pick" type="button" data-emotion="proud" aria-pressed="false" aria-label="proud, key 0"><kbd>0</kbd><span>proud</span></button>
+  </div>
+</div>
+
+<!-- Dashboard drawer (closed by default) -->
+<div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+<aside id="drawer" class="drawer" hidden aria-label="Mo-Chan dashboard drawer">
+  <div class="drawer-head">
+    <div class="drawer-tabs" role="tablist" aria-label="Dashboard panels">
+      <button class="tab-btn active" type="button" role="tab" data-tab="feed" aria-selected="true" aria-controls="tab-feed" id="tabBtnFeed">Activity</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="clips" aria-selected="false" aria-controls="tab-clips" id="tabBtnClips">Clips</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="diag" aria-selected="false" aria-controls="tab-diag" id="tabBtnDiag">Diagnostics</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="help" aria-selected="false" aria-controls="tab-help" id="tabBtnHelp">Help</button>
+    </div>
+    <button id="drawerClose" class="mini-close" type="button" aria-label="Close drawer">✕</button>
+  </div>
+
+  <div class="drawer-body">
+    <section class="tab-panel" id="tab-feed" data-panel="feed" role="tabpanel" aria-labelledby="tabBtnFeed">
+      <div class="timeline-wrap">
+        <canvas id="timelineCanvas" width="740" height="52" aria-label="Activity timeline of the last 60 seconds: speech, motion and playback intervals"></canvas>
+        <div class="timeline-legend">
+          <span><i class="swatch speech"></i>speech</span>
+          <span><i class="swatch motion"></i>motion</span>
+          <span><i class="swatch playback"></i>playback</span>
+          <span>last 60 s</span>
+        </div>
+      </div>
+      <div class="panel-head"><span>Activity</span><span class="panel-count" id="feedCount">0 entries</span></div>
+      <div id="feedList" class="feed-list" role="log" aria-live="polite" aria-label="Timestamped activity feed">
+        <div class="feed-empty" id="feedEmpty">Activity appears here: gestures, emotions, voice, mic, camera, playback, clips and errors.</div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-clips" data-panel="clips" role="tabpanel" aria-labelledby="tabBtnClips" hidden>
+      <div class="clips-head">
+        <div>
+          <div class="panel-head"><span>Clips</span><span class="panel-count" id="clipSummary">0 clips · 0 B</span></div>
+        </div>
+        <button id="clearAllBtn" class="mini-btn" type="button" disabled aria-label="Delete all clips">Clear all</button>
+      </div>
+      <div id="clipList" class="clip-list">
+        <div class="clip-empty" id="clipEmpty">No clips yet — enable Mic or Cam to capture locally.</div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-diag" data-panel="diag" role="tabpanel" aria-labelledby="tabBtnDiag" hidden>
+      <div class="live-chips" aria-label="Live status">
+        <span id="hudEmotion" class="live-chip">idle</span>
+        <span id="hudMotion" class="live-chip">Motion: —</span>
+        <span id="hudMic" class="live-chip">Mic: off</span>
+        <span id="hudAccel" class="live-chip">Accel: unavailable</span>
+        <span id="hudIdle" class="live-chip">Idle life: on</span>
+        <span id="hudAmbient" class="live-chip" hidden>Ambient: —</span>
+      </div>
+      <div class="diag-top">
+        <span class="panel-count" id="diagSecureTag">local only</span>
+      </div>
+      <dl class="diag-grid">
+        <div class="diag-row"><dt>Capabilities</dt><dd id="diagCaps">—</dd></div>
+        <div class="diag-row"><dt>Microphone</dt><dd id="diagMic">off</dd></div>
+        <div class="diag-row"><dt>Mic meter</dt><dd>
+          <div class="meter-wrap">
+            <div id="micMeter" class="meter" role="meter" aria-label="Microphone level" aria-valuemin="-100" aria-valuemax="0" aria-valuenow="-100">
+              <div id="micMeterFill" class="meter-fill"></div>
+            </div>
+            <span id="micMeterVal" class="meter-val">off</span>
+          </div>
+        </dd></div>
+        <div class="diag-row"><dt>VAD params</dt><dd id="diagVad">start floor+8 dB / 120 ms · end floor+4 dB / 700 ms · min clip 0.4 s · split 15 s</dd></div>
+        <div class="diag-row"><dt>Camera</dt><dd id="diagCam">off</dd></div>
+        <div class="diag-row"><dt>Motion</dt><dd id="diagMotion">off · threshold start &gt;2% ×2 frames, end &lt;1% for 600 ms</dd></div>
+        <div class="diag-row"><dt>Accelerometer</dt><dd id="diagAccel">unavailable · x — / y — / z —</dd></div>
+        <div class="diag-row"><dt>Emotion</dt><dd id="diagEmotion">idle</dd></div>
+        <div class="diag-row"><dt>Last gesture</dt><dd id="diagGesture">—</dd></div>
+        <div class="diag-row"><dt>Idle life</dt><dd id="diagIdle">idle life: on</dd></div>
+        <div class="diag-row"><dt>Clips</dt><dd id="diagClips">0 clips · 0 B (cap 50 / 200 MB)</dd></div>
+        <div class="diag-row"><dt>Activity log</dt><dd id="diagLog">0 entries (max 200)</dd></div>
+      </dl>
+    </section>
+
+    <section class="tab-panel help-panel" id="tab-help" data-panel="help" role="tabpanel" aria-labelledby="tabBtnHelp" hidden>
+      <div class="help-block">
+        <h2>Mo-Chan Help</h2>
+        <p class="muted">A quiet desk buddy with glowing eyes and a fully local media pipeline. Everything runs in this browser; no backend, no uploads.</p>
+      </div>
+
+      <div class="help-block">
+        <h3>Ten emotions — picker or keys 1–9, 0</h3>
+        <table class="emotion-table">
+          <thead><tr><th>Key</th><th>Emotion</th><th>Visual cue</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>1</kbd></td><td><code>idle</code></td><td>relaxed glowing squares, tiny neutral smile, slow blinks</td></tr>
+            <tr><td><kbd>2</kbd></td><td><code>curious</code></td><td>one eye larger, small “o” mouth, head tilt</td></tr>
+            <tr><td><kbd>3</kbd></td><td><code>happy</code></td><td>soft mint glow, squinty smile, light bounce</td></tr>
+            <tr><td><kbd>4</kbd></td><td><code>surprised</code></td><td>wide bright white eyes, lifted gaze, open “o” mouth</td></tr>
+            <tr><td><kbd>5</kbd></td><td><code>sleepy</code></td><td>heavy half-closed eyes, dim blue glow, yawn mouth, tilt</td></tr>
+            <tr><td><kbd>6</kbd></td><td><code>grumpy</code></td><td>narrow amber eyes, flat frown, lowered head</td></tr>
+            <tr><td><kbd>7</kbd></td><td><code>shy</code></td><td>eyes glance sideways, pink glow, small wavy smile</td></tr>
+            <tr><td><kbd>8</kbd></td><td><code>excited</code></td><td>tall golden eyes, bouncy body, wide open smile</td></tr>
+            <tr><td><kbd>9</kbd></td><td><code>dizzy</code></td><td>violet eyes orbit and wobble, wavy mouth, swaying head</td></tr>
+            <tr><td><kbd>0</kbd></td><td><code>proud</code></td><td>chin/head raised, narrow warm-gold eyes, satisfied grin</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Each non-idle emotion holds 3–5 seconds, then eases back to idle. Triggering another emotion replaces it immediately. The mouth animates for expression only — never speech lip-sync.</p>
+      </div>
+
+      <div class="help-block" id="gestureSection">
+        <h3>Stage gestures — mouse, touch or stylus on the avatar stage only</h3>
+        <table class="gesture-table">
+          <tbody>
+            <tr><th>tap</th><td><code>happy</code></td></tr>
+            <tr><th>double-tap</th><td><code>surprised</code></td></tr>
+            <tr><th>long-press ~600 ms</th><td><code>grumpy</code></td></tr>
+            <tr><th>swipe up</th><td><code>excited</code></td></tr>
+            <tr><th>swipe down</th><td><code>sleepy</code></td></tr>
+            <tr><th>swipe left</th><td><code>shy</code></td></tr>
+            <tr><th>swipe right</th><td><code>proud</code></td></tr>
+            <tr><th>two-pointer pinch in or out</th><td><code>dizzy</code></td></tr>
+            <tr><th>circular drag around stage center (≥270° in ~1.5 s)</th><td><code>curious</code></td></tr>
+            <tr><th>pointer / finger move</th><td>gaze follows pointer (no emotion change)</td></tr>
+            <tr><th>device shake (two reversals in ~600 ms)</th><td><code>dizzy</code> + babble (on a motion-capable device)</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Gesture, picker, toggle, shake and clip actions count as deliberate input. After ~5 s without them, idle life takes over: irregular blinks, slow saccades, gentle breathing/sway, small eye flicks, and an occasional self-triggered emotion logged as <code>idle → curious (self)</code>.</p>
+      </div>
+
+      <div class="help-block">
+        <h3>Permissions &amp; privacy notes</h3>
+        <ul>
+          <li><b>No permission is requested on load.</b> The microphone starts only when you press <b>Mic</b>; the camera starts only when you press <b>Cam</b>.</li>
+          <li><b>Microphone:</b> requests <code>getUserMedia({ audio: { echoCancellation, noiseSuppression, autoGainControl } })</code>. Visual monitoring only — the live mic is never routed to the speakers. Voice-activity detection auto-clips speech locally with <code>MediaRecorder</code> on the already-live stream.</li>
+          <li><b>Camera:</b> requests <code>getUserMedia({ video })</code> and shows a mirrored preview. Motion detection downsamples to ≤160×120 at ~14 fps and clips motion into video files without stopping the stream.</li>
+          <li><b>Accelerometer:</b> tap the explicit <b>Enable motion</b> button (top right). On iOS, that click handler calls <code>DeviceMotionEvent.requestPermission()</code> synchronously; if permission is denied, throws, or no motion events arrive, the real reason appears in the banner and Diagnostics, and the button becomes <b>Retry motion</b> so you can request permission again after changing settings. On browsers without a permission API the button simply attaches <code>devicemotion</code>. Tilt moves the gaze/head with springy damping and accelerometer-driven inertial wobble that settles back to center; a rapid shake triggers <code>dizzy</code>. Motion is never faked.</li>
+          <li><b>Secure context:</b> camera, microphone and motion need HTTPS or localhost. If this page is opened insecurely or an API is missing, an inline banner explains what is unavailable.</li>
+          <li><b>Playback:</b> while a clip plays, live capture is virtually paused — tracks stay live and toggles stay as they are, VAD/motion/clipping are suspended, mic analysis is disconnected, and babble is suppressed. On end/stop/close, live capture resumes automatically.</li>
+          <li><b>Privacy:</b> everything runs locally in this browser. No backend, no network calls, no uploads, no external media, no telemetry, no storage of secrets. Clips are session-only in memory (cap 50 clips / 200 MB, oldest evicted with Object URL revoked).</li>
+        </ul>
+      </div>
+
+      <div class="help-block">
+        <h3>Try this — 2-minute test</h3>
+        <ol>
+          <li>Load cold: no permission prompts; the eyes blink; slide the pointer over the stage and watch the eyes follow; diagnostics shows accelerometer <code>unavailable</code> on a desktop.</li>
+          <li>Try every stage gesture and keys <code>1</code>–<code>0</code>: verify the emotion name, distinct face/pose, 3–5 s hold, return to <code>idle</code>, HUD last-gesture line with timestamp, and activity rows.</li>
+          <li>On a phone (HTTPS/localhost): tap <b>Enable motion</b> (top right) to allow motion, tilt to move the eyes/head with subtle inertial wobble, shake to trigger <code>dizzy</code> + babble. Watch x/y/z values update in Diagnostics; if denied, check banner/Diagnostics for the real reason and tap <b>Retry motion</b>.</li>
+          <li>Turn <b>Mic</b> on, watch the meter, say a short phrase, then stay quiet: one audio clip appears; silence creates no clips; the toggle stays on. Turn it off and confirm release.</li>
+          <li>Turn <b>Cam</b> on: confirm mirrored preview; hold still (stays <code>IDLE</code>), then wave a hand: score jumps, <code>MOTION</code> starts, one video clip is saved, preview never blanks. Turn off.</li>
+          <li>With both on, speak and wave: events interleave. Play a clip: badge says “Live paused for playback”, toggles stay on, zero new clips are created, and live capture resumes when playback ends.</li>
+          <li>Turn both devices off and play stored audio and video clips — both still play. Use Delete / Clear all and confirm counters return to zero with no console errors.</li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Playback overlay -->
+<div id="playbackOverlay" class="overlay playback-overlay" hidden>
+  <div class="player" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="player-head">
+      <div class="player-title-wrap">
+        <h2 id="playerTitle">Playback</h2>
+        <span class="playback-badge-sm">Live paused for playback</span>
+      </div>
+      <button id="playerClose" class="mini-close" type="button" aria-label="Close playback and resume live capture">Close</button>
+    </div>
+    <div class="player-stage">
+      <video id="playerVideo" playsinline hidden aria-label="Video clip playback"></video>
+      <div id="playerAudioArt" class="player-audio-art" hidden>♪ Audio clip playback</div>
+    </div>
+    <div id="playerMeta" class="player-meta"></div>
+    <div class="player-controls">
+      <button id="playerPlay" type="button" aria-label="Play or pause clip">Play</button>
+      <input id="playerSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek clip">
+      <span id="playerTime">0:00 / 0:00</span>
+      <button id="playerStop" type="button" aria-label="Stop playback and resume live capture">Stop</button>
+    </div>
+    <audio id="playerAudio" hidden></audio>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

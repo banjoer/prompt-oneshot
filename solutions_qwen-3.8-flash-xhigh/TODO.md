@@ -55,3 +55,4 @@ Status legend: ⏳ Pending · 🚧 In progress · ✅ Done · ❌ Failed
 | Balamba — tmux Agent Workspace | 🔴 Extreme | ✅ Done |
 | BrokerLens — SQLite Jobs Topology Explorer & Flow Simulator | 🔴 Extreme | ✅ Done |
 | Homelab Atlas — Full-Stack Inventory, Presence & SSH Forward Hub | 🔴 Extreme | ✅ Done |
+| Mo-Chan — Big-Eye Motion Buddy | 🔴 Extreme | ✅ Done |

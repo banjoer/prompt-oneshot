@@ -1,0 +1,464 @@
+<!doctype html>
+<!--
+  Mo-Chan — Big-Eye Motion Buddy
+  Produced: 2026-12-28 21:13:10 CET (UTC+01:00)
+  Author / Model: DeepSeek V4.1 Flash 1214 (opencode-go / deepseek-v4.1-flash)
+  Stack: Standalone HTML/CSS/JS. Minimal rounded-cube avatar, no backend, no network calls,
+  no external assets. Everything (avatar, audio babble, motion analysis) is procedural and local.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c0e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='8' width='52' height='50' rx='14' fill='%23e8e5dc'/%3E%3Crect x='17' y='22' width='30' height='20' rx='6' fill='%23070a0d'/%3E%3Crect x='23' y='27' width='7' height='10' rx='2.5' fill='%23aef5ff'/%3E%3Crect x='34' y='27' width='7' height='10' rx='2.5' fill='%23aef5ff'/%3E%3C/svg%3E">
+  <title>Mo-Chan — Big-Eye Motion Buddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="chrome-top">
+      <div class="brand-block" aria-label="Mo-Chan Big-Eye Motion Buddy">
+        <span class="brand-name">Mo-Chan</span>
+        <span class="emotion-readout" aria-live="polite">
+          <span class="emotion-kicker">emotion</span>
+          <strong id="emotionName">idle</strong>
+        </span>
+      </div>
+      <nav class="corner-tools" aria-label="Tools">
+        <button id="controlsBtn" class="corner-btn" type="button" aria-expanded="false" aria-controls="controlsOverlay">Controls</button>
+        <button id="legendBtn" class="corner-btn" type="button">Gestures</button>
+        <button id="helpBtn" class="corner-btn" type="button">Help</button>
+        <button id="diagBtn" class="corner-btn" type="button" aria-pressed="false" aria-controls="diagOverlay">Diagnostics</button>
+      </nav>
+    </header>
+
+    <div id="supportNotice" class="support-notice" role="status" hidden></div>
+
+    <main class="hero">
+      <section class="stage-wrap" aria-label="Avatar stage">
+        <div id="stage" class="stage" tabindex="0" role="application"
+             aria-label="Mo-Chan avatar stage. Move to track, tap, double-tap, long-press, swipe, pinch, or draw a circle. Keys 1 to 0 choose emotions.">
+          <div class="stage-floor" aria-hidden="true"></div>
+
+          <svg id="avatarSvg" viewBox="0 0 600 560" preserveAspectRatio="xMidYMid meet"
+               role="img" aria-label="Mo-Chan, a minimalist off-white rounded-cube desk toy with a black screen face and two glowing rounded-square eyes"
+               xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f7f5ef"/>
+                <stop offset="0.52" stop-color="#e8e5dc"/>
+                <stop offset="1" stop-color="#c9c5b9"/>
+              </linearGradient>
+              <radialGradient id="bodyLight" cx="0.3" cy="0.22" r="0.85">
+                <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+                <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="1" stop-color="#6c675e" stop-opacity="0.24"/>
+              </radialGradient>
+              <linearGradient id="screenGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0b0f13"/>
+                <stop offset="1" stop-color="#020405"/>
+              </linearGradient>
+              <linearGradient id="eyeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ddffff"/>
+                <stop offset="0.45" stop-color="#95f1ff"/>
+                <stop offset="1" stop-color="#4bd7ef"/>
+              </linearGradient>
+              <radialGradient id="blushGrad" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#ff8da0" stop-opacity="0.7"/>
+                <stop offset="0.6" stop-color="#ff8da0" stop-opacity="0.28"/>
+                <stop offset="1" stop-color="#ff8da0" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="shadowGrad" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#000000" stop-opacity="0.62"/>
+                <stop offset="0.62" stop-color="#000000" stop-opacity="0.26"/>
+                <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="4.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <ellipse id="deskShadow" cx="300" cy="503" rx="194" ry="30" fill="url(#shadowGrad)"/>
+
+            <g id="avatarRig">
+              <rect x="107" y="65" width="404" height="410" rx="98" fill="#aba69a" opacity="0.9"/>
+              <g id="bodyGroup">
+                <rect x="92" y="46" width="416" height="414" rx="100" fill="url(#bodyGrad)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+                <rect x="92" y="46" width="416" height="414" rx="100" fill="url(#bodyLight)"/>
+                <path d="M 136 120 C 160 84 196 66 240 62" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.36"/>
+              </g>
+            </g>
+
+            <g id="faceRig">
+              <g id="screenGroup">
+                <rect x="146" y="188" width="308" height="176" rx="50" fill="url(#screenGrad)" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+                <rect x="154" y="196" width="292" height="160" rx="44" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1.5"/>
+                <path d="M 184 214 C 208 198 244 196 270 196" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="5" stroke-linecap="round"/>
+              </g>
+
+              <g id="blushGroup" opacity="0">
+                <ellipse cx="196" cy="394" rx="32" ry="18" fill="url(#blushGrad)"/>
+                <ellipse cx="404" cy="394" rx="32" ry="18" fill="url(#blushGrad)"/>
+              </g>
+
+              <g id="browL" opacity="0">
+                <rect x="208" y="209" width="64" height="6" rx="3" fill="url(#eyeGrad)" filter="url(#softGlow)"/>
+              </g>
+              <g id="browR" opacity="0">
+                <rect x="328" y="209" width="64" height="6" rx="3" fill="url(#eyeGrad)" filter="url(#softGlow)"/>
+              </g>
+
+              <g id="eyeL" transform="translate(240 266)">
+                <rect id="eyeShapeL" x="-29" y="-37" width="58" height="74" rx="19" fill="url(#eyeGrad)" filter="url(#softGlow)"/>
+                <rect id="coreL" x="-11" y="-15" width="22" height="30" rx="8" fill="#ffffff" opacity="0.72"/>
+                <g id="spiralL" opacity="0">
+                  <path id="spiralPathL" d="" fill="none" stroke="#061922" stroke-width="5" stroke-linecap="round"/>
+                </g>
+                <g id="starL" class="eye-stars" opacity="0"></g>
+                <g id="sparkleL" class="eye-sparkles" opacity="0"></g>
+              </g>
+
+              <g id="eyeR" transform="translate(360 266)">
+                <rect id="eyeShapeR" x="-29" y="-37" width="58" height="74" rx="19" fill="url(#eyeGrad)" filter="url(#softGlow)"/>
+                <rect id="coreR" x="-11" y="-15" width="22" height="30" rx="8" fill="#ffffff" opacity="0.72"/>
+                <g id="spiralR" opacity="0">
+                  <path id="spiralPathR" d="" fill="none" stroke="#061922" stroke-width="5" stroke-linecap="round"/>
+                </g>
+                <g id="starR" class="eye-stars" opacity="0"></g>
+                <g id="sparkleR" class="eye-sparkles" opacity="0"></g>
+              </g>
+
+              <g id="mouthGroup" filter="url(#softGlow)">
+                <path id="mouthFill" d="" fill="url(#eyeGrad)" opacity="0"/>
+                <path id="mouthStroke" d="" fill="none" stroke="url(#eyeGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </svg>
+
+          <div class="stage-meta">
+            <div id="gestureHud" class="ghost-hud" aria-live="polite">Last gesture: none</div>
+            <div id="sensorHud" class="ghost-hud">Mic off · Cam IDLE 0.0%</div>
+          </div>
+
+          <div id="camPreview" class="cam-preview" hidden>
+            <video id="camVideo" autoplay playsinline muted aria-label="Live mirrored camera preview"></video>
+            <span class="cam-label">cam</span>
+          </div>
+
+          <div id="livePausedBadge" class="live-paused-badge" hidden>Live paused for playback</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Controls drawer -->
+    <div id="controlsOverlay" class="overlay drawer-overlay" hidden>
+      <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
+        <div class="drawer-head">
+          <div>
+            <h2 id="controlsTitle">Controls</h2>
+            <p class="hint">Live capture, clips and activity</p>
+          </div>
+          <button type="button" class="btn btn-soft modal-close" data-close="controlsOverlay" aria-label="Close controls">Close</button>
+        </div>
+        <div class="drawer-body">
+          <section class="panel emotion-panel" aria-labelledby="emotionsTitle">
+            <div class="panel-head">
+              <h2 id="emotionsTitle">Emotions</h2>
+              <span class="hint">keys 1–0</span>
+            </div>
+            <div id="emotionPicker" class="picker-grid" role="group" aria-label="Emotion picker">
+              <button type="button" class="emotion-btn" data-emotion="idle" aria-pressed="true"><kbd>1</kbd><span>idle</span></button>
+              <button type="button" class="emotion-btn" data-emotion="curious" aria-pressed="false"><kbd>2</kbd><span>curious</span></button>
+              <button type="button" class="emotion-btn" data-emotion="happy" aria-pressed="false"><kbd>3</kbd><span>happy</span></button>
+              <button type="button" class="emotion-btn" data-emotion="surprised" aria-pressed="false"><kbd>4</kbd><span>surprised</span></button>
+              <button type="button" class="emotion-btn" data-emotion="sleepy" aria-pressed="false"><kbd>5</kbd><span>sleepy</span></button>
+              <button type="button" class="emotion-btn" data-emotion="grumpy" aria-pressed="false"><kbd>6</kbd><span>grumpy</span></button>
+              <button type="button" class="emotion-btn" data-emotion="shy" aria-pressed="false"><kbd>7</kbd><span>shy</span></button>
+              <button type="button" class="emotion-btn" data-emotion="excited" aria-pressed="false"><kbd>8</kbd><span>excited</span></button>
+              <button type="button" class="emotion-btn" data-emotion="dizzy" aria-pressed="false"><kbd>9</kbd><span>dizzy</span></button>
+              <button type="button" class="emotion-btn" data-emotion="proud" aria-pressed="false"><kbd>0</kbd><span>proud</span></button>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="devicesTitle">
+            <div class="panel-head">
+              <h2 id="devicesTitle">Live capture</h2>
+              <span class="hint" id="captureSummary">mic off · cam off</span>
+            </div>
+
+            <div class="toggle-row">
+              <button id="micToggle" type="button" class="toggle-btn" aria-pressed="false" aria-label="Microphone off">
+                <span class="toggle-dot" aria-hidden="true"></span>
+                <span class="toggle-text"><span class="toggle-title">Microphone</span><span id="micStateLabel" class="toggle-sub">Off</span></span>
+              </button>
+              <button id="camToggle" type="button" class="toggle-btn" aria-pressed="false" aria-label="Camera off">
+                <span class="toggle-dot" aria-hidden="true"></span>
+                <span class="toggle-text"><span class="toggle-title">Camera</span><span id="camStateLabel" class="toggle-sub">Off</span></span>
+              </button>
+            </div>
+
+            <div class="voice-row">
+              <button id="voiceToggle" type="button" class="btn btn-soft" aria-pressed="true" aria-label="Avatar voice toggle, currently on">Avatar voice: on</button>
+              <span class="hint">synthesized babble · Web Audio only</span>
+            </div>
+
+            <div id="mediaError" class="inline-error" role="alert" hidden></div>
+            <div id="recorderNotice" class="inline-warning" role="status" hidden></div>
+
+            <div class="meter-block">
+              <div class="meter-head"><span>Mic level (RMS dBFS)</span><span id="micDbLabel">— dB</span></div>
+              <div id="micMeter" class="level-meter" role="meter" aria-label="Microphone level in dBFS" aria-valuemin="-100" aria-valuemax="0" aria-valuenow="-100" aria-valuetext="off">
+                <div id="micMeterFill" class="level-fill"></div>
+                <div id="micFloorMarker" class="floor-marker" hidden></div>
+              </div>
+              <div class="meter-foot"><span>floor <span id="floorLabel">—</span></span><span>start +8 dB / end +4 dB</span></div>
+            </div>
+
+            <div class="motion-block">
+              <div class="metric-row"><span>Camera motion</span><strong id="motionStateLabel">IDLE</strong></div>
+              <div class="mini-bar" aria-hidden="true"><div id="motionBar" class="mini-fill"></div></div>
+              <div class="meter-foot"><span>score <span id="motionScoreLabel">0.0%</span></span><span>start &gt;2% ×2 / stop &lt;1% · 600 ms</span></div>
+            </div>
+
+            <div class="accel-block">
+              <div class="metric-row"><span>Accelerometer</span><strong id="accelStatus">unavailable</strong></div>
+              <div class="accel-values" aria-label="Accelerometer axes">
+                <span>x <b id="accelX">—</b></span><span>y <b id="accelY">—</b></span><span>z <b id="accelZ">—</b></span>
+              </div>
+              <div class="meter-foot"><span id="accelDetail">awaiting stage touch on motion-capable device</span></div>
+            </div>
+          </section>
+
+          <section class="panel summary-panel" aria-label="Live summary">
+            <div class="stat-grid">
+              <div class="stat"><span>Emotion</span><strong id="statEmotion">idle</strong></div>
+              <div class="stat"><span>Mic</span><strong id="statMic">off</strong></div>
+              <div class="stat"><span>Motion</span><strong id="statMotion">IDLE 0.0%</strong></div>
+              <div class="stat"><span>Accel</span><strong id="statAccel">unavailable</strong></div>
+              <div class="stat wide"><span>Clips</span><strong id="statClips">0 clips · 0 B</strong></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="libraryTitle">
+            <div class="panel-head">
+              <h2 id="libraryTitle">Clip library</h2>
+              <span id="clipSummary" class="hint">0 clips · 0 B</span>
+              <button id="clearClipsBtn" type="button" class="btn btn-small btn-danger">Clear all</button>
+            </div>
+            <div id="clipList" class="clip-list" role="list" aria-label="Recorded clips">
+              <p class="empty" id="clipEmpty">No clips yet. Turn on the microphone or camera, then speak or wave.</p>
+            </div>
+          </section>
+
+          <section class="panel activity-panel" aria-labelledby="activityTitle">
+            <div class="panel-head">
+              <h2 id="activityTitle">Activity</h2>
+              <span class="hint" id="feedCount">0 / 200</span>
+            </div>
+            <div class="timeline-wrap">
+              <div class="timeline-labels">
+                <span>Activity timeline</span>
+                <span class="timeline-key"><i class="key-speech"></i>speech <i class="key-motion"></i>motion <i class="key-playback"></i>playback</span>
+              </div>
+              <canvas id="timelineCanvas" class="timeline-canvas" height="42" aria-label="Activity timeline marking speech, motion, and playback intervals"></canvas>
+            </div>
+            <ol id="activityFeed" class="activity-feed" aria-label="Activity feed"></ol>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <footer id="signoff" class="signoff">
+      <span>Produced <time datetime="2026-12-28T21:13:10+01:00">2026-12-28 21:13:10 CET (UTC+01:00)</time></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>DeepSeek V4.1 Flash 1214</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>All media stays in this browser</span>
+    </footer>
+  </div>
+
+  <!-- Playback overlay -->
+  <div id="playbackOverlay" class="overlay playback-overlay" hidden>
+    <div class="player-card" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+      <div class="player-head">
+        <div>
+          <h2 id="playerTitle">Playing clip</h2>
+          <p id="playerMeta" class="hint"></p>
+        </div>
+        <span class="live-pause-badge">Live paused for playback</span>
+      </div>
+      <div class="player-media">
+        <video id="playerVideo" playsinline hidden aria-label="Video clip playback"></video>
+        <audio id="playerAudio" hidden aria-label="Audio clip playback"></audio>
+        <div id="audioVisual" class="audio-visual" hidden aria-hidden="true">
+          <span class="wave-orb"></span>
+          <span class="wave-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="player-controls">
+        <button id="playerPlayPause" type="button" class="btn btn-primary" aria-label="Pause playback">Pause</button>
+        <input id="playerSeek" type="range" min="0" max="100" value="0" step="0.01" aria-label="Seek clip">
+        <span id="playerTime" class="player-time">0:00 / 0:00</span>
+        <button id="playerStop" type="button" class="btn btn-soft">Stop</button>
+        <button id="playerClose" type="button" class="btn btn-soft">Close</button>
+      </div>
+      <p id="playerError" class="inline-error" role="alert" hidden></p>
+    </div>
+  </div>
+
+  <!-- Help overlay -->
+  <div id="helpOverlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle">Help &amp; try this</h2>
+        <button type="button" class="btn btn-soft modal-close" data-close="helpOverlay" aria-label="Close help">Close</button>
+      </div>
+      <div class="modal-body help-grid">
+        <section>
+          <h3>Emotions &amp; keys</h3>
+          <table class="help-table">
+            <thead><tr><th>Key</th><th>Emotion</th><th>Visual cue</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>1</kbd></td><td>idle</td><td>relaxed eyes, soft neutral mouth, slow blink</td></tr>
+              <tr><td><kbd>2</kbd></td><td>curious</td><td>one brow raised, unequal eyes, small “o” mouth</td></tr>
+              <tr><td><kbd>3</kbd></td><td>happy</td><td>bright eyes, soft blush, broad smile</td></tr>
+              <tr><td><kbd>4</kbd></td><td>surprised</td><td>very tall eyes, small cores, lifted brows, open mouth</td></tr>
+              <tr><td><kbd>5</kbd></td><td>sleepy</td><td>heavy half-lids, slow droop, yawn mouth</td></tr>
+              <tr><td><kbd>6</kbd></td><td>grumpy</td><td>furrowed brows, narrowed eyes, frown</td></tr>
+              <tr><td><kbd>7</kbd></td><td>shy</td><td>eyes glance sideways, blush, small wavy smile</td></tr>
+              <tr><td><kbd>8</kbd></td><td>excited</td><td>starry eyes, bounce, wide open smile</td></tr>
+              <tr><td><kbd>9</kbd></td><td>dizzy</td><td>spinning spiral eyes, wobbling face and mouth</td></tr>
+              <tr><td><kbd>0</kbd></td><td>proud</td><td>chin raised, sparkle eyes, satisfied grin</td></tr>
+            </tbody>
+          </table>
+          <p class="hint">Triggered emotions hold 3–5 s, then ease back to idle. A new trigger replaces the current hold immediately. Keys work when an input is not focused.</p>
+        </section>
+        <section>
+          <h3>Gestures on the stage</h3>
+          <ul class="help-list">
+            <li><b>tap</b> → happy</li>
+            <li><b>double-tap</b> → surprised</li>
+            <li><b>long-press (~600 ms)</b> → grumpy</li>
+            <li><b>swipe up</b> → excited</li>
+            <li><b>swipe down</b> → sleepy</li>
+            <li><b>swipe left</b> → shy</li>
+            <li><b>swipe right</b> → proud</li>
+            <li><b>two-pointer pinch in/out</b> → dizzy</li>
+            <li><b>circular drag ≥270° / ~1.5 s</b> → curious</li>
+            <li><b>pointer or touch move</b> → eyes follow (no emotion change)</li>
+            <li><b>device shake</b> (2 reversals / ~600 ms) → dizzy + babble</li>
+            <li><b>tilt phone</b> → springy gaze/head tilt, small bounce on acceleration</li>
+          </ul>
+          <h3>Permissions &amp; privacy</h3>
+          <p class="hint">No permission is requested on load. Microphone and camera start only from their own toggles. Motion permission is requested on the first stage interaction when the platform needs it (e.g. iOS). Camera/mic/motion need HTTPS or localhost. Live mic audio is never routed to the speakers. Everything stays in browser memory; nothing is uploaded.</p>
+          <h3>Try this</h3>
+          <ol class="help-list">
+            <li>Load cold: no prompts; the cube blinks and drifts. Open Controls for live toggles and clips; Diagnostics for capabilities.</li>
+            <li>Try every gesture and keys 1–0; watch the emotion label, last-gesture HUD, and activity feed in Controls.</li>
+            <li>Turn on Microphone, speak once, go quiet; listen for speech start/end and one saved clip. Short blips are discarded; long speech splits at 15 s.</li>
+            <li>Turn on Camera, wave a hand, then hold still; motion score crosses 2% ×2 and drops below 1% for 600 ms to save a clip. Preview stays live.</li>
+            <li>Play a clip with both devices on: the overlay shows <em>Live paused for playback</em>, toggles stay on, and live capture resumes automatically when playback ends or closes.</li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gesture legend overlay -->
+  <div id="legendOverlay" class="overlay" hidden>
+    <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="legendTitle">
+      <div class="modal-head">
+        <h2 id="legendTitle">Gesture legend</h2>
+        <button type="button" class="btn btn-soft modal-close" data-close="legendOverlay" aria-label="Close gesture legend">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="legend-grid">
+          <div><span class="legend-gesture">Tap</span><span class="legend-arrow">→</span><span class="legend-emotion">happy</span></div>
+          <div><span class="legend-gesture">Double-tap</span><span class="legend-arrow">→</span><span class="legend-emotion">surprised</span></div>
+          <div><span class="legend-gesture">Long-press ~600 ms</span><span class="legend-arrow">→</span><span class="legend-emotion">grumpy</span></div>
+          <div><span class="legend-gesture">Swipe up</span><span class="legend-arrow">→</span><span class="legend-emotion">excited</span></div>
+          <div><span class="legend-gesture">Swipe down</span><span class="legend-arrow">→</span><span class="legend-emotion">sleepy</span></div>
+          <div><span class="legend-gesture">Swipe left</span><span class="legend-arrow">→</span><span class="legend-emotion">shy</span></div>
+          <div><span class="legend-gesture">Swipe right</span><span class="legend-arrow">→</span><span class="legend-emotion">proud</span></div>
+          <div><span class="legend-gesture">Pinch in / out</span><span class="legend-arrow">→</span><span class="legend-emotion">dizzy</span></div>
+          <div><span class="legend-gesture">Circle drag ≥270°</span><span class="legend-arrow">→</span><span class="legend-emotion">curious</span></div>
+          <div><span class="legend-gesture">Shake device</span><span class="legend-arrow">→</span><span class="legend-emotion">dizzy</span></div>
+        </div>
+        <p class="hint">Gestures are recognized only on the avatar stage; panel and playback clicks never trigger them. The HUD shows the last recognized gesture with a local timestamp.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostics overlay -->
+  <div id="diagOverlay" class="overlay" hidden>
+    <div class="modal modal-diag" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
+      <div class="modal-head">
+        <h2 id="diagTitle">Diagnostics</h2>
+        <button type="button" class="btn btn-soft modal-close" data-close="diagOverlay" aria-label="Close diagnostics">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="diagGrid" class="diag-grid">
+          <section class="diag-card">
+            <h3>Environment</h3>
+            <dl>
+              <dt>Origin</dt><dd id="diagOrigin">—</dd>
+              <dt>Secure context</dt><dd id="diagSecure">—</dd>
+              <dt>getUserMedia</dt><dd id="diagGum">—</dd>
+              <dt>MediaRecorder</dt><dd id="diagRecorder">—</dd>
+              <dt>Web Audio</dt><dd id="diagWebAudio">—</dd>
+              <dt>DeviceMotion</dt><dd id="diagMotionApi">—</dd>
+            </dl>
+          </section>
+          <section class="diag-card">
+            <h3>Microphone &amp; VAD</h3>
+            <dl>
+              <dt>State</dt><dd id="diagMicState">off</dd>
+              <dt>RMS level</dt><dd id="diagMicDb">—</dd>
+              <dt>Noise floor</dt><dd id="diagMicFloor">—</dd>
+              <dt>Thresholds</dt><dd id="diagMicThresholds">—</dd>
+              <dt>VAD timing</dt><dd id="diagVadTiming">start 120 ms · end 700 ms · calibrate 500 ms</dd>
+              <dt>Speech / recorder</dt><dd id="diagVadState">silent</dd>
+              <dt>Audio MIME</dt><dd id="diagAudioMime">—</dd>
+            </dl>
+          </section>
+          <section class="diag-card">
+            <h3>Camera &amp; motion</h3>
+            <dl>
+              <dt>State</dt><dd id="diagCamState">off</dd>
+              <dt>Motion state</dt><dd id="diagMotionState">IDLE</dd>
+              <dt>Changed-pixel score</dt><dd id="diagMotionScore">0.0%</dd>
+              <dt>Thresholds</dt><dd id="diagMotionThresholds">start &gt;2% ×2 · end &lt;1% for 600 ms</dd>
+              <dt>Luminance delta</dt><dd id="diagLumDelta">18 / 255</dd>
+              <dt>Analysis FPS</dt><dd id="diagCamFps">0.0</dd>
+              <dt>Frame size</dt><dd id="diagCamFrame">160 × 120 max</dd>
+              <dt>Video MIME</dt><dd id="diagVideoMime">—</dd>
+              <dt>Motion centroid</dt><dd id="diagCentroid">—</dd>
+            </dl>
+          </section>
+          <section class="diag-card">
+            <h3>Accelerometer</h3>
+            <dl>
+              <dt>Status</dt><dd id="diagAccelStatus">unavailable</dd>
+              <dt>x / y / z (m/s²)</dt><dd id="diagAccelXyz">— / — / —</dd>
+              <dt>Detail</dt><dd id="diagAccelDetail">—</dd>
+            </dl>
+            <h3>Avatar &amp; session</h3>
+            <dl>
+              <dt>Current emotion</dt><dd id="diagEmotion">idle</dd>
+              <dt>Hold / source</dt><dd id="diagHold">—</dd>
+              <dt>Last gesture</dt><dd id="diagLastGesture">none</dd>
+              <dt>Playback</dt><dd id="diagPlayback">idle</dd>
+              <dt>Clips</dt><dd id="diagClips">0 clips · 0 B (cap 50 clips / 200 MB)</dd>
+              <dt>Activity log</dt><dd id="diagFeedCount">0 entries (max 200)</dd>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
